@@ -44,3 +44,33 @@ for corner in group_of_corners:
             visited.add(temporary[0])
 candidate = set.intersection(*list_candidates)
 print(candidate)
+
+## ideas for part 2i ]
+## after collectuing all this data, find 2026 first
+## then do bfs to find ids 1,2,3, and the distance
+## after so it should be possible tyo mathch them up
+# 
+# 
+# ok first lets investigate the manhattan distnace of 3 points and the shrotest distance
+# 
+manhattan_distance = [47,14,51] # 1->2, 1->3, 2->3
+# now use bfs to take the shortest distance between the three
+actual = {
+    '1': {'2': 0, '3': 0},
+    '2': {'1': 0, '3': 0},
+    '3': {'1': 0, '2': 0}
+}
+targets = ['1','2','3']
+for target in targets:
+    visited1 = set()
+    dq1 = deque([(target, 0)])
+    while dq1:
+        idea = dq1.popleft()
+        if idea[0] not in visited1 and idea[0] != '1' and idea[0] != '2' and idea[0] != '3': ## if its not visisted and the node is not 1,2,3
+            for other in group[idea[0]]:
+                dq1.append((other, idea[1]+1))
+            visited1.add(idea[0])
+        elif idea[0] == '1' or idea[0] == '2' or idea[0] == '3' and idea[0] not in visited1:
+            actual[target] = 
+            
+    

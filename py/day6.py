@@ -70,7 +70,10 @@ for target in targets:
             for other in group[idea[0]]:
                 dq1.append((other, idea[1]+1))
             visited1.add(idea[0])
-        elif idea[0] == '1' or idea[0] == '2' or idea[0] == '3' and idea[0] not in visited1:
-            actual[target] = 
-            
+        elif (idea[0] == '1' or idea[0] == '2' or idea[0] == '3') and idea[0] not in visited1:            
+            actual[target][idea[0]] = idea[1] 
+            visited1.add(idea[0])
+            for other in group[idea[0]]:
+                dq1.append((other, idea[1]+1))
+print(actual)   
     

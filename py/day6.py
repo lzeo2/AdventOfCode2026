@@ -55,25 +55,46 @@ print(candidate)
 # 
 manhattan_distance = [47,14,51] # 1->2, 1->3, 2->3
 # now use bfs to take the shortest distance between the three
-actual = {
-    '1': {'2': 0, '3': 0},
-    '2': {'1': 0, '3': 0},
-    '3': {'1': 0, '2': 0}
-}
+
 targets = ['1','2','3']
-for target in targets:
-    visited1 = set()
-    dq1 = deque([(target, 0)])
-    while dq1:
-        idea = dq1.popleft()
-        if idea[0] not in visited1 and idea[0] != '1' and idea[0] != '2' and idea[0] != '3': ## if its not visisted and the node is not 1,2,3
-            for other in group[idea[0]]:
-                dq1.append((other, idea[1]+1))
-            visited1.add(idea[0])
-        elif (idea[0] == '1' or idea[0] == '2' or idea[0] == '3') and idea[0] not in visited1:            
-            actual[target][idea[0]] = idea[1] 
-            visited1.add(idea[0])
-            for other in group[idea[0]]:
-                dq1.append((other, idea[1]+1))
-print(actual)   
-    
+def dist_between(targets):
+    actual = {t: {other: 0 for other in targets if other != t} for t in targets}
+
+    for target in targets:
+        visited1 = set()
+        dq1 = deque([(target, 0)])
+        while dq1:
+            idea = dq1.popleft()
+            if idea[0] not in visited1 and idea[0] not in targets: ## if its not visisted and the node is not 1,2,3
+                for other in group[idea[0]]:
+                    dq1.append((other, idea[1]+1))
+                visited1.add(idea[0])
+            elif idea[0] in targets and idea[0] not in visited1:            
+                actual[target][idea[0]] = idea[1] 
+                visited1.add(idea[0])
+                for other in group[idea[0]]:
+                    dq1.append((other, idea[1]+1))
+                    
+    return actual
+print(dist_between(['1','2026','2','3']))
+## since manhattan distance = grid distance on this
+## do grid distacne on 2026 -> 1,2,3
+## if we can find the grid distance between them 
+## it should be possible to find a coordinate that matches the distancs to all of them
+## ok we can do it i thik
+## basically by finding all points manhtaan distance of 8 from 2, 39 from 2026 and 43 from 2026 its poossible
+def manhattan_distance(p1, p2):
+  return sum(abs(a - b) for a, b in zip(p1, p2))
+
+
+x1, y1 = 47,30
+x2, y2 = 29,59
+x3, y3 = 56,35
+
+candidates = set()
+
+for x in range(min(x1, x2, x3), max(x1, x2, x3) + 1):
+    for y in range(min(y1, y2, y3), max(y1, y2, y3) + 1):
+        if manhattan_distance((x,y),(x1,y1)) == 39 and manhattan_distance((x,y),(x2,y2)) == 8 and manhattan_distance((x,y),(x3,y3)) == 43:
+            candidates.add((x,y))
+print(candidates)

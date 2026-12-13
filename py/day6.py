@@ -98,3 +98,48 @@ for x in range(min(x1, x2, x3), max(x1, x2, x3) + 1):
         if manhattan_distance((x,y),(x1,y1)) == 39 and manhattan_distance((x,y),(x2,y2)) == 8 and manhattan_distance((x,y),(x3,y3)) == 43:
             candidates.add((x,y))
 print(candidates)
+print(dist_between(['1','2','3','1142','2026']))
+
+candidates_for_center = set()
+unique = set()
+for x in range(0,100):
+    for y in range(0,100):
+        if manhattan_distance((x,y), (x1,y1)) == 23 and manhattan_distance((x,y),(x2,y2)) == 24 and manhattan_distance((x,y),(x3,y3)) == 27:
+            candidates_for_center.add((x,y))
+for candidate in candidates:
+    for candidatecenter in candidates_for_center:
+        if manhattan_distance((candidate[0], candidate[1]), (candidatecenter[0], candidatecenter[1])) == 16:
+            print(f"eureka {candidate}")
+            unique.add(candidate)
+print(candidates_for_center)
+print(len(unique))
+distances = dist_between(['1', '2', '3', '2026'] + group_of_corners)
+# use all four corners to narrow down the candidates
+
+for corner in group_of_corners:
+    corner_distances = dist_between(['1', '2', '3', corner, '2026'])
+
+    corner_candidates = set()
+
+    for x in range(100):
+        for y in range(100):
+            if all(
+                manhattan_distance((x, y), (x1, y1)) == corner_distances[corner]['1']
+                and manhattan_distance((x, y), (x2, y2)) == corner_distances[corner]['2']
+                and manhattan_distance((x, y), (x3, y3)) == corner_distances[corner]['3']
+                for _ in [0]
+            ):
+                corner_candidates.add((x, y))
+
+    new_candidates = set()
+
+    for candidate in candidates:
+        if any(
+            manhattan_distance(candidate, corner_candidate) == distances['2026'][corner]
+            for corner_candidate in corner_candidates
+        ):
+            new_candidates.add(candidate)
+
+    candidates = new_candidates
+
+print(candidates)

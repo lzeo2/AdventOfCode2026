@@ -1,0 +1,7 @@
+# Puzzle input files
+*.txt
+
+# Build artifacts
+a.out
+*.o
+__pycache__/

@@ -1,11 +1,16 @@
+from shutil import move
+import sys
+
+
+sys.setrecursionlimit(10000)
 area = []
-with open("day9new.txt", "r", encoding="utf-8") as file:
+with open("glockparty.txt", "r", encoding="utf-8") as file:
     for line in file:
         area.append(list(line.strip()))
         
-print(area)
-print("b")
-print(area[0][0])
+##print(area)
+##print("b")
+##print(area[0][0])
 stillpossible = True
 connects_right = ['-', 'F', 'L']
 connects_left = ['-', '7', 'J']
@@ -23,73 +28,153 @@ base_times = {
     '#': 0
 }
 
-while stillpossible:
-    stillpossible = False
-    connects_to_top = False
-    connects_to_bottom = False
-    connects_to_left = False
-    connects_to_right = False 
+def deduce(grid):
+    stillpossible = True
+    while stillpossible:
+        stillpossible = False
+        for y in range(len(grid)):
+            for x in range(len(grid[0])):
+                if grid[y][x] == '.':
+                    connects_to_top = False
+                    connects_to_bottom = False
+                    connects_to_left = False
+                    connects_to_right = False
+                    blocked_top = False
+                    blocked_bottom = False
+                    blocked_left = False
+                    blocked_right = False
+
+                    if y > 0 and grid[y-1][x] in connects_bottom:
+                        connects_to_top = True
+                    if y < len(grid) - 1 and grid[y+1][x] in connects_top:
+                        connects_to_bottom = True
+                    if x > 0 and grid[y][x-1] in connects_right:
+                        connects_to_left = True
+                    if x < len(grid[0]) - 1 and grid[y][x+1] in connects_left:
+                        connects_to_right = True
+
+                    if y == 0 or (grid[y-1][x] not in connects_bottom and grid[y-1][x] != '.'):
+                        blocked_top = True
+                    if y == len(grid) - 1 or (grid[y+1][x] not in connects_top and grid[y+1][x] != '.'):
+                        blocked_bottom = True
+                    if x == 0 or (grid[y][x-1] not in connects_right and grid[y][x-1] != '.'):
+                        blocked_left = True
+                    if x == len(grid[0]) - 1 or (grid[y][x+1] not in connects_left and grid[y][x+1] != '.'):
+                        blocked_right = True
+
+                    blocked_count = blocked_bottom + blocked_left + blocked_right + blocked_top
+                    count = connects_to_right + connects_to_left + connects_to_top + connects_to_bottom
+
+                    # Contradiction check for Part 2 guesses
+                    if count > 2 or blocked_count > 2:
+                        return False
+
+                    if blocked_count == 2:
+                        connects_to_bottom = not blocked_bottom
+                        connects_to_left = not blocked_left
+                        connects_to_right = not blocked_right
+                        connects_to_top = not blocked_top
+                        count = 2
+
+                    if count == 2:
+                        if connects_to_top and connects_to_bottom:
+                            grid[y][x] = '|'
+                        elif connects_to_left and connects_to_right:
+                            grid[y][x] = '-'
+                        elif connects_to_bottom and connects_to_right:
+                            grid[y][x] = 'F'
+                        elif connects_to_bottom and connects_to_left:
+                            grid[y][x] = '7'
+                        elif connects_to_top and connects_to_right:
+                            grid[y][x] = 'L'
+                        elif connects_to_top and connects_to_left:
+                            grid[y][x] = 'J'
+                        stillpossible = True
+
+    return True
+
+##print(area)
+deduce(area)
+def get_score(area, base_times):
+    tim = 0
     for y in range(len(area)):
         for x in range(len(area[0])):
-            count = 0 
-            if area[y][x] == '.':
-                connects_to_top = False
-                connects_to_bottom = False
-                connects_to_left = False
-                connects_to_right = False 
-                blocked_top = False
-                blocked_bottom = False
-                blocked_left = False
-                blocked_right = False
-                possible_count = 0
-                
-                if y > 0 and area[y-1][x] in connects_bottom: ##above 
-                    ## above square can connect to it
-                    connects_to_top = True
-                    
-                if y < len(area) -1 and area[y+1][x] in connects_top:## below
-                    connects_to_bottom = True
-                if x > 0 and area[y][x-1] in connects_right: ## left
-                    connects_to_left = True
-                if x < len(area[0]) - 1 and area[y][x+1] in connects_left: ##rite
-                    connects_to_right = True
-                    
-                if y == 0 or (area[y-1][x] not in connects_bottom and area[y-1][x] != '.'):
-                    blocked_top = True
-                if y == len(area) - 1 or (area[y+1][x] not in connects_top and area[y+1][x] != '.'):
-                    blocked_bottom = True
-                if x == 0 or (area[y][x-1] not in connects_right and area[y][x-1] != '.'):
-                    blocked_left = True
-                if x == len(area[0]) - 1 or (area[y][x+1] not in connects_left and area[y][x+1] != '.'):
-                    blocked_right = True
+            state = area[y][x]
+            base_num = base_times[state]
+            temp = base_num*(y+1+1000*x)
+            tim += temp
+            
+connects_right = {'-', 'F', 'L'}
+connects_left = {'-', '7', 'J'}
+connects_bottom = {'|', 'F', '7'}
+connects_top = {'|', 'L', 'J'}
+all_pipes = {'|', '-', 'F', '7', 'L', 'J'}
 
-                if blocked_bottom + blocked_left + blocked_right + blocked_top == 2:
-                    connects_to_bottom = not blocked_bottom
-                    connects_to_left = not blocked_left
-                    connects_to_right = not blocked_right
-                    connects_to_top = not blocked_top
-                count = connects_to_right+connects_to_left+connects_to_top+connects_to_bottom
-                if count == 2:
-                    if connects_to_top and connects_to_bottom:
-                        area[y][x] = '|'
-                    elif connects_to_left and connects_to_right:
-                        area[y][x] = '-'
-                    elif connects_to_bottom and connects_to_right:
-                        area[y][x] = 'F'
-                    elif connects_to_bottom and connects_to_left:
-                        area[y][x] = '7'
-                    elif connects_to_top and connects_to_right:
-                        area[y][x] = 'L'
-                    elif connects_to_top and connects_to_left:
-                        area[y][x] = 'J'
-                
-                    stillpossible = True
+directions = [
+    (-1, 0, connects_top, connects_bottom),
+    (1, 0, connects_bottom, connects_top),
+    (0, -1, connects_left, connects_right),
+    (0, 1, connects_right, connects_left),
+]
+
+
+def get_candidates(array):
+  candidatesget = []
+  for y in range(len(array)):
+    temp = []
+    for x in range(len(array[0])):
+        if array[y][x] != '.':
+            temp.append([])
+        else:
+            valid = set(all_pipes)
+            for dy, dx, myside, neighbourside in directions:
+                modx = dx+x
+                mody = dy+y
+                if modx < 0 or modx >= len(array[0]) or mody < 0 or mody >= len(array):
+                    valid -= myside
+                elif array[mody][modx] not in neighbourside and array[mody][modx] != '.':
+                    valid -= myside
+                elif array[mody][modx] in neighbourside and array[mody][modx] != '.':
+                    ## if its in neighbourside, that means it points twrds the square properly,
+                    valid &= myside
+                if not len(valid):
+                    return None
+            temp.append(valid)
+    candidatesget.append(temp)
+  return candidatesget 
+def loop_through(array):
+	visited = set()
+	for y in range(len(array)):
+		for x in range(len(array[0])):
+			if array[y][x] != '#':
+				starty = y
+				startx = x
+				visited.add((x,y))
+				break
+		if visited:
+			break
+	moved = True
+	currx = startx
+	curry = starty
+	
+	while moved:
+		moved = False
+
+		for dy, dx, myside, neighbourside in directions:
+			if array[curry][currx] in myside:
+				nx = currx+dx
+				ny = curry+dy
+				if (nx, ny) not in visited:
+					visited.add((nx, ny))
+					curry = ny
+					currx = nx
+					moved = True
+					break
+	count =  sum(row.count('#') for row in array)
+	return len(visited) == len(array)*len(array[0]) - count
+	
+def solve(grid)
+			
 print(area)
-tim = 0
-for y in range(len(area)):
-    for x in range(len(area[0])):
-        state = area[y][x]
-        base_num = base_times[state]
-        temp = base_num*(y+1+1000*x)
-        tim += temp
-print(tim)
+print(get_candidates(area))
+print(loop_through(area))

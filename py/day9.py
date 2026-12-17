@@ -1,10 +1,38 @@
-from shutil import move
 import sys
+from collections import deque
 
+def has_premature_loop(grid):
+	count =  sum(row.count('#') for row in grid)
+	lookup = deque()
+	current_pipes = len(grid)*len(grid[0]) - count
+	visited = set()
+	for y in range(len(grid)):
+		for x in range(len(grid[0])):
+			Hit_dot = False
+			if (y, x) not in visited and grid[y][x] != '.' and grid[y][x] != '#':
+				visited.add((y,x))
+				lookup.append((y,x))
+				steps = 1
+				### find the first valid pipe
+				while lookup:
+					cy, cx = lookup.pop()
+					for dy, dx, myside, __ in directions:
+						ny = dy+cy
+						nx = dx+cx
+						if grid[cy][cx] in myside:
+							if grid[ny][nx] == '.':
+								## figure this out
+								Hit_dot = True
+							elif grid[ny][nx] != '#' and (ny, nx) not in visited:
+								visited.add((ny, nx))
+								lookup.append((ny, nx))
+								steps += 1
+				if not Hit_dot and steps < current_pipes:
+					return True
+	return False
 
-sys.setrecursionlimit(10000)
 area = []
-with open("glockparty.txt", "r", encoding="utf-8") as file:
+with open("day9new.txt", "r", encoding="utf-8") as file:
     for line in file:
         area.append(list(line.strip()))
         
@@ -103,6 +131,7 @@ def get_score(area, base_times):
             base_num = base_times[state]
             temp = base_num*(y+1+1000*x)
             tim += temp
+    return tim
             
 connects_right = {'-', 'F', 'L'}
 connects_left = {'-', '7', 'J'}
@@ -173,8 +202,36 @@ def loop_through(array):
 	count =  sum(row.count('#') for row in array)
 	return len(visited) == len(array)*len(array[0]) - count
 	
-def solve(grid)
+def solve(grid):
+	if not deduce(grid):
+		return None
+	if has_premature_loop(grid):
+		return None
+	candidates = get_candidates(grid)
+	best_len = 10000
+	best_pos = None
+	if candidates is None:
+		return None
+	for y in range(len(candidates)):
+		for x in range(len(candidates[0])):
+			if 0 < len(candidates[y][x]) < best_len:
+				best_len = len(candidates[y][x])
+				best_pos = (y, x)
+	if not best_pos:
+		if loop_through(grid):
+			return grid
+		else:
+			return None
+	for cand in candidates[best_pos[0]][best_pos[1]]:
+		new_grid = [row[:] for row in grid]
+
+		new_grid[best_pos[0]][best_pos[1]] = cand
+		if not deduce(new_grid):
+			continue
+		elif deduce(new_grid):
+			res = solve(new_grid)
+			if res is not None:
+				return res
 			
-print(area)
-print(get_candidates(area))
-print(loop_through(area))
+solved = solve(area)
+print(get_score(solved, base_times))

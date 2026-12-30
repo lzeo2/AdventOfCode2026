@@ -4,8 +4,6 @@ with open("day11new.txt", "r", encoding="utf-8") as file:
         line = line.strip()
         parts = line.split(" ")
         new_rng = set()
-        if 'if' in line and '+' in line:
-                    print(parts)
         for lo, hi in rng:
             temp = [0,0]
             if 'if' not in line and '+' in line:
@@ -20,7 +18,7 @@ with open("day11new.txt", "r", encoding="utf-8") as file:
                 
             elif 'if' in line and '+' in line:
                 target = int(parts[8])
-                print(parts)
+                ##print(parts)
                 temp[0] = lo - int(parts[4])
                 temp[1] = hi - int(parts[4])
                 pass_lo = lo
@@ -38,9 +36,9 @@ with open("day11new.txt", "r", encoding="utf-8") as file:
                     new_rng.add((pass_lo, pass_hi))
             elif 'if' in line and '-' in line:
                 target = int(parts[8])
-                print(parts)
+               ## print(parts)
                 X = int(parts[2])
-                 
+                temp[0], temp[1] = X-hi, X-lo
                 pass_lo = lo
                 pass_hi = hi
                 if '>' in line:  ## if the input must be larger than the target, then any number below or equal to x must be untouched and 'pass throguh'
@@ -55,4 +53,13 @@ with open("day11new.txt", "r", encoding="utf-8") as file:
                 if pass_lo <= pass_hi:
                     new_rng.add((pass_lo, pass_hi))
                     
-        rng = new_rng
+        merged = []
+        for lo, hi in sorted(new_rng):
+            if merged and lo <= merged[-1][1] + 1:
+                merged[-1] = (merged[-1][0], max(merged[-1][1], hi))
+            else:
+                merged.append((lo, hi))
+        rng = set(merged)
+
+print(rng)
+print(sum(hi - lo + 1 for lo, hi in rng))

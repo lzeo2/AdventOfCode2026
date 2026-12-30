@@ -226,12 +226,8 @@ def solve(grid):
 		new_grid = [row[:] for row in grid]
 
 		new_grid[best_pos[0]][best_pos[1]] = cand
-		if not deduce(new_grid):
-			continue
-		elif deduce(new_grid):
-			res = solve(new_grid)
-			if res is not None:
-				return res
-			
+		res = solve(new_grid)
+		if res is not None:
+			return res
 solved = solve(area)
 print(get_score(solved, base_times))
